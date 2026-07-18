@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Examen Final · Fundamentos de Algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f1a;--bg2:#13162a;--surface:#1a1f38;--surface2:#222847;--border:#2e3460;
+    --accent:#6ee7f7;--accent2:#a78bfa;--accent3:#f472b6;--green:#4ade80;--red:#f87171;
+    --yellow:#fbbf24;--text:#e2e8f0;--text-dim:#94a3b8;--text-dimmer:#64748b;
+    --radius:16px;--radius-sm:8px;--shadow:0 8px 32px rgba(0,0,0,.4);
+    --font-head:'Syne',sans-serif;--font-mono:'Space Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-mono);
+    min-height:100vh;line-height:1.5;-webkit-user-select:none;user-select:none;}
+  .pantalla{display:none;}
+  .pantalla.activa{display:block;}
+  .wrap{max-width:720px;margin:0 auto;padding:2rem 1.2rem 3rem;}
+  h1,h2,h3{font-family:var(--font-head);}
+  .btn{border:none;border-radius:var(--radius-sm);padding:.85rem 1.4rem;font-family:var(--font-head);
+    font-weight:700;cursor:pointer;font-size:1rem;transition:all .15s;}
+  .btn-primario{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0d0f1a;}
+  .btn-primario:hover{filter:brightness(1.1);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none;}
+
+  /* Inicio */
+  .cab{text-align:center;margin-bottom:1.5rem;}
+  .cab .ico{font-size:3.2rem;}
+  .cab h1{color:var(--accent);font-size:1.9rem;margin:.3rem 0;}
+  .cab p{color:var(--text-dim);margin:.2rem 0;}
+  .caja{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.3rem;margin-bottom:1.2rem;}
+  .caja h3{margin:.1rem 0 .8rem;color:var(--text);}
+  .campo{margin-bottom:.8rem;}
+  .campo label{display:block;font-size:.8rem;color:var(--text-dim);margin-bottom:.3rem;}
+  .campo input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:.7rem .9rem;color:var(--text);font-family:var(--font-mono);font-size:.95rem;}
+  .campo input:focus{outline:none;border-color:var(--accent);}
+  .lang-fila{display:flex;gap:.8rem;}
+  .lang-op{flex:1;background:var(--surface2);border:2px solid var(--border);border-radius:var(--radius-sm);
+    padding:.9rem;text-align:center;cursor:pointer;font-weight:700;}
+  .lang-op.sel{border-color:var(--accent);color:var(--accent);background:rgba(110,231,247,.1);}
+  .reglas{list-style:none;padding:0;margin:0;}
+  .reglas li{padding:.4rem 0;color:var(--text-dim);}
+  .reglas strong{color:var(--text);}
+  .alerta-reglas{border-color:var(--red);}
+  .alerta-reglas strong{color:var(--red);}
+  .err{color:var(--red);font-size:.85rem;margin:.5rem 0;min-height:1rem;}
+
+  /* Examen */
+  .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+    background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 1.2rem;flex-wrap:wrap;gap:.6rem;}
+  .contador{font-family:var(--font-head);font-weight:700;}
+  .estado-salidas{font-size:.78rem;color:var(--text-dimmer);}
+  .timer{font-weight:700;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:.35rem .8rem;color:var(--accent);}
+  .timer.alerta{color:var(--red);border-color:var(--red);animation:pulso 1s infinite;}
+  @keyframes pulso{50%{opacity:.5;}}
+  .barra{height:5px;background:var(--surface2);}
+  .barra-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.5rem;box-shadow:var(--shadow);}
+  .badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+  .badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:.25rem .8rem;
+    font-size:.72rem;font-weight:700;color:var(--accent2);}
+  .badge.tipo{color:var(--accent3);}
+  .badge.nivel{color:var(--yellow);}
+  .enunciado{font-size:1.05rem;margin-bottom:1rem;white-space:pre-line;}
+  .codigo{background:#0d0f1a;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;
+    overflow-x:auto;font-family:var(--font-mono);font-size:.85rem;color:#c8d3f5;white-space:pre;margin-bottom:1.2rem;
+    -webkit-user-select:none;user-select:none;}
+  .opciones{display:flex;flex-direction:column;gap:.7rem;}
+  .op{display:flex;gap:.7rem;align-items:center;background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:.8rem 1rem;color:var(--text);cursor:pointer;text-align:left;
+    font-family:var(--font-mono);font-size:.95rem;white-space:pre-line;}
+  .op:hover{border-color:var(--accent2);}
+  .op.sel{border-color:var(--accent);background:rgba(110,231,247,.12);}
+  .op .letra{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:var(--surface);border-radius:6px;font-weight:700;color:var(--accent);font-size:.8rem;}
+  .completar input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:.8rem 1rem;color:var(--text);font-family:var(--font-mono);font-size:.95rem;}
+  .completar input:focus{outline:none;border-color:var(--accent);}
+  .nav{margin-top:1.4rem;display:flex;justify-content:flex-end;}
+  .aviso-fijo{font-size:.78rem;color:var(--text-dimmer);text-align:center;margin-top:1rem;}
+
+  /* Resultado */
+  .res{text-align:center;}
+  .res .emoji{font-size:4rem;}
+  .res h2{margin:.3rem 0 1rem;}
+  .notabox{display:flex;align-items:baseline;justify-content:center;gap:.3rem;}
+  .nota{font-family:var(--font-head);font-size:4.5rem;font-weight:800;color:var(--accent);line-height:1;}
+  .notamax{font-size:1.5rem;color:var(--text-dim);}
+  .res .detalle{font-weight:700;margin-top:.4rem;}
+  .res .sub{color:var(--text-dim);font-size:.9rem;}
+  .desglose{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.2rem;margin:1.4rem 0;}
+  .dg-fila{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;margin-bottom:.8rem;color:var(--text-dim);}
+  .dg-frac{font-family:var(--font-mono);color:var(--text);}
+  .dg-barra{grid-column:1/3;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+  .dg-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+  .bloqueado h2{color:var(--red);}
+  .copia{width:100%;height:150px;background:#0d0f1a;color:var(--text-dim);border:1px solid var(--border);
+    border-radius:8px;padding:.7rem;font-family:var(--font-mono);font-size:.72rem;resize:none;margin-top:.8rem;
+    -webkit-user-select:text;user-select:text;}
+
+  /* Overlay de aviso de salida */
+  .overlay{position:fixed;inset:0;background:rgba(13,15,26,.92);display:none;align-items:center;justify-content:center;
+    z-index:50;padding:1.5rem;}
+  .overlay.activa{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--red);border-radius:var(--radius);padding:2rem;
+    max-width:420px;text-align:center;box-shadow:var(--shadow);}
+  .modal .ico{font-size:3rem;}
+  .modal h3{color:var(--red);margin:.5rem 0;}
+  .modal p{color:var(--text-dim);}
+  .modal .cuenta{font-family:var(--font-head);font-size:1.3rem;color:var(--yellow);margin:.6rem 0;}
+  .camara-config{display:grid;grid-template-columns:180px 1fr;gap:1rem;align-items:center;}
+  .camara-marco{position:relative;background:#070912;border:1px solid var(--border);border-radius:12px;
+    overflow:hidden;aspect-ratio:4/3;}
+  .camara-marco video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;}
+  .camara-estado{font-size:.78rem;color:var(--text-dim);margin:.35rem 0;}
+  .consentimiento{display:flex;gap:.6rem;align-items:flex-start;color:var(--text-dim);font-size:.78rem;margin-top:.8rem;}
+  .consentimiento input{margin-top:.2rem;accent-color:var(--accent);}
+  .foto-confirmacion{display:none;width:92px;height:69px;object-fit:cover;border:2px solid var(--green);border-radius:8px;margin-top:.6rem;transform:scaleX(-1);}
+  .proctor-panel{position:fixed;right:14px;bottom:14px;z-index:20;width:170px;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;padding:7px;box-shadow:var(--shadow);display:none;}
+  .proctor-panel.activo{display:block;}
+  .proctor-panel video{width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);border-radius:7px;background:#070912;display:block;}
+  .proctor-linea{display:flex;justify-content:space-between;gap:.4rem;font-size:.62rem;color:var(--text-dim);margin-top:5px;}
+  .punto{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:4px;}
+  @media(max-width:600px){.camara-config{grid-template-columns:1fr}.camara-marco{max-width:240px;margin:auto}.proctor-panel{width:125px}}
+</style>
+</head>
+<body>
+
+<!-- ===== INICIO ===== -->
+<div id="p-inicio" class="pantalla activa">
+  <div class="wrap">
+    <div class="cab">
+      <div class="ico">📝</div>
+      <h1>Examen Final</h1>
+      <p>Fundamentos de Algoritmos · Unidades II y III</p>
+      <p>Estructuras de control · Funciones · Arreglos</p>
+    </div>
+
+    <div class="caja">
+      <h3>Tus datos</h3>
+      <div class="campo"><label>Nombre completo *</label><input id="in-nombre" placeholder="Ej: Juan Pérez García" /></div>
+      <div class="campo"><label>Código de estudiante *</label><input id="in-codigo" placeholder="Ej: 20241234" /></div>
+      <div class="campo"><label>Sección *</label><input id="in-seccion" placeholder="Ej: A" /></div>
+      <div class="campo"><label>Lenguaje del examen *</label>
+        <div class="lang-fila">
+          <div class="lang-op" id="lang-py" data-lang="py">🐍 Python</div>
+          <div class="lang-op" id="lang-cs" data-lang="cs"># C#</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caja alerta-reglas">
+      <h3>⚠️ Reglas del examen — léelas</h3>
+      <ul class="reglas">
+        <li>⏱ <strong>45 minutos</strong>. Al agotarse, se entrega automáticamente.</li>
+        <li>➡️ Las preguntas se responden <strong>una por una y sin retroceder</strong>. No podrás volver ni saltar.</li>
+        <li>🔒 <strong>Un solo intento.</strong> Al entregar no podrás rendirlo otra vez.</li>
+        <li>🚫 <strong>No salgas de esta página</strong> (no cambies de pestaña ni de ventana).
+            Si sales <strong>3 veces, el examen se bloquea</strong> con la nota que llevas.</li>
+        <li>📷 La <strong>cámara y la pantalla completa son obligatorias</strong>. La foto inicial y las incidencias se registran para revisión docente.</li>
+      </ul>
+    </div>
+
+    <div class="caja">
+      <h3>Supervisión por cámara</h3>
+      <div class="camara-config">
+        <div class="camara-marco"><video id="video-inicio" autoplay muted playsinline></video></div>
+        <div>
+          <p class="camara-estado" id="camara-estado">Cámara pendiente de autorización.</p>
+          <p class="camara-estado" id="rostro-estado">La verificación facial se comprobará al preparar la cámara.</p>
+          <label class="consentimiento"><input type="checkbox" id="acepta-supervision"> <span><strong>CONSENTIMIENTO:</strong> autorizo expresamente que se capture y envíe una fotografía inicial, se mantenga activa mi cámara y se registren incidencias durante esta evaluación.</span></label>
+          <img id="foto-confirmacion" class="foto-confirmacion" alt="Fotografía inicial capturada">
+        </div>
+      </div>
+    </div>
+
+    <div class="err" id="err-inicio"></div>
+    <button class="btn btn-primario" id="btn-comenzar" style="width:100%">Autorizar y preparar cámara →</button>
+  </div>
+</div>
+
+<!-- ===== EXAMEN ===== -->
+<div id="p-examen" class="pantalla">
+  <div class="topbar">
+    <div>
+      <div class="contador" id="contador">Pregunta 1</div>
+      <div class="estado-salidas" id="estado-salidas"></div>
+    </div>
+    <div class="timer" id="timer">45:00</div>
+  </div>
+  <div class="barra"><div class="barra-fill" id="barra-fill"></div></div>
+  <div class="wrap">
+    <div class="card" id="card"></div>
+    <div class="nav">
+      <button class="btn btn-primario" id="btn-continuar" disabled>Responder y continuar →</button>
+    </div>
+    <div class="aviso-fijo">No cambies de pestaña ni de ventana. Salidas registradas: <span id="cont-salidas">0</span> / 3</div>
+  </div>
+</div>
+
+<!-- ===== FIN ===== -->
+<div id="p-fin" class="pantalla">
+  <div class="wrap res" id="fin-cont"></div>
+</div>
+
+<!-- Overlay de aviso de salida -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="ico">🚨</div>
+    <h3>Saliste de la página</h3>
+    <div class="cuenta" id="ov-cuenta"></div>
+    <p id="ov-msg"></p>
+    <button class="btn btn-primario" id="ov-btn">Volver al examen</button>
+  </div>
+</div>
+
+<div class="proctor-panel" id="proctor-panel" aria-label="Vista previa de supervisión">
+  <video id="video-proctor" autoplay muted playsinline></video>
+  <div class="proctor-linea"><span><i class="punto"></i>Cámara activa</span><span id="rostro-mini">Verificando…</span></div>
+</div>
+
+<!-- Envío a Google Sheets (form oculto + iframe) -->
+<form id="form-envio" method="POST" target="iframe-envio" style="display:none">
+  <input type="hidden" id="datos-input" name="data" value="">
+</form>
+<iframe name="iframe-envio" id="iframe-envio" style="display:none" title="envio"></iframe>
+
+<script>
+/* ====== CONFIG ====== */
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5AqCFMaurdINL-PMtqs3tRasbRWpeLfAbYsan-H60q9Va_3c99tiCnkym2bbDgSCBww/exec";
+var DURACION_MIN = 45;
+var CONFIG = { control:6, funciones:5, arreglos:9 };
+var AVANZADO = { control:2, funciones:2, arreglos:4 }; // ~40% avanzado
+var NOTA_MAX = 20;
+var MAX_SALIDAS = 3;
+var INTERVALO_ROSTRO_MS = 3000;
+var AUSENCIA_ROSTRO_MS = 6000;
+var CLAVE = "examenFinal_proctoring_v3";
+var BLOQUE_NOMBRE = { control:"Estructuras de control", funciones:"Funciones", arreglos:"Arreglos" };
+
+/* ====== BANCO EMBEBIDO ====== */
+var BANCO = [{"id": "ex_ctrl_py_01", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime este código?", "codigo": "for i in range(3):\n    print(i * 2)", "opciones": ["0\n2\n4", "0\n1\n2", "2\n4\n6", "1\n3\n5"]}, {"id": "ex_ctrl_py_02", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime este código?", "codigo": "x = 10\nif x > 5:\n    print(\"grande\")\nelse:\n    print(\"pequeño\")", "opciones": ["grande", "pequeño", "igual", "Error"]}, {"id": "ex_ctrl_py_03", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Cuántas veces se ejecuta el bucle? ¿Qué imprime al final?", "codigo": "c = 0\nwhile c < 5:\n    c += 1\nprint(c)", "opciones": ["5", "4", "6", "infinito"]}, {"id": "ex_ctrl_py_04", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "opcion_multiple", "nivel": "basico", "enunciado": "En Python, ¿qué estructura reemplaza al 'switch/case' clásico de otros lenguajes (versiones previas a match)?", "opciones": ["Una cadena if / elif / else", "Un bucle for", "La función switch()", "El operador ternario únicamente"]}, {"id": "ex_ctrl_py_05", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (condicional anidada)", "codigo": "n = 0\nif n > 0:\n    print(\"A\")\nelse:\n    if n == 0:\n        print(\"B\")\n    else:\n        print(\"C\")", "opciones": ["A", "B", "C", "D"]}, {"id": "ex_ctrl_py_06", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "completar", "nivel": "intermedio", "enunciado": "Completa el operador para que el mensaje se muestre solo si edad está entre 18 y 65 (inclusive):\n\nif edad >= 18 ___ edad <= 65:"}, {"id": "ex_ctrl_py_07", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "depuracion", "nivel": "intermedio", "enunciado": "Este bucle debe imprimir 1,2,3 pero entra en bucle infinito. ¿Cuál es el error?", "codigo": "i = 1\nwhile i <= 3:\n    print(i)\n# i nunca cambia", "opciones": ["Falta incrementar i dentro del while", "range está mal escrito", "La condición debe ser i > 3", "print está mal ubicado"]}, {"id": "ex_ctrl_py_08", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (operador ternario)", "codigo": "n = 4\nprint(\"par\" if n % 2 == 0 else \"impar\")", "opciones": ["par", "impar", "0", "Error"]}, {"id": "ex_ctrl_py_09", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (break)", "codigo": "for i in range(5):\n    if i == 3:\n        break\n    print(i)", "opciones": ["0\n1\n2", "0\n1\n2\n3", "0\n1\n2\n3\n4", "3"]}, {"id": "ex_func_py_01", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime?", "codigo": "def suma(a, b):\n    return a + b\nprint(suma(3, 4))", "opciones": ["7", "12", "5", "None"]}, {"id": "ex_func_py_02", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (valor de retorno ausente)", "codigo": "def saludar(nombre):\n    mensaje = \"Hola \" + nombre\nx = saludar(\"Ana\")\nprint(x)", "opciones": ["None", "0", "saludo", "Error"]}, {"id": "ex_func_py_03", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (parámetro por defecto)", "codigo": "def potencia(base, exp=2):\n    return base ** exp\nprint(potencia(10, 1))", "opciones": ["10", "5", "15", "Error"]}, {"id": "ex_func_py_04", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "completar", "nivel": "basico", "enunciado": "Completa la palabra clave para DEVOLVER un valor desde una función en Python:\n\ndef doble(x):\n    ___ x * 2"}, {"id": "ex_func_py_05", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (alcance / scope)", "codigo": "x = 5\ndef f():\n    x = 10  # variable local\nf()\nprint(x)", "opciones": ["5", "10", "Error", "None"]}, {"id": "ex_func_py_06", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (listas se pasan por referencia)", "codigo": "def agregar(lista):\n    lista.append(99)\ndatos = [1, 2]\nagregar(datos)\nprint(datos)", "opciones": ["[1, 2, 99]", "[1, 2]", "[99]", "Error"]}, {"id": "ex_func_py_07", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "depuracion", "nivel": "intermedio", "enunciado": "Se quiere imprimir el resultado, pero da None. ¿Qué falta?", "codigo": "def area(b, h):\n    b * h  # falta return\nprint(area(4, 5))", "opciones": ["La función debe usar return en vez de solo calcular", "Falta un parámetro", "print está mal escrito", "Falta importar una librería"]}, {"id": "ex_func_py_08", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime?", "codigo": "def acumula(*nums):\n    total = 0\n    for n in nums:\n        total += n\n    return total\nprint(acumula(1, 2, 3))", "opciones": ["6", "3", "9", "Error"]}, {"id": "ex_arr_py_01", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (indexación)", "codigo": "nums = [10, 20, 30]\nprint(nums[1])", "opciones": ["20", "10", "30", "Error"]}, {"id": "ex_arr_py_02", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (recorrido y suma)", "codigo": "nums = [10, 20, 30]\ns = 0\nfor x in nums:\n    s += x\nprint(s)", "opciones": ["60", "30", "3", "10 20 30"]}, {"id": "ex_arr_py_03", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (longitud)", "codigo": "a = [5, 3, 8, 1]\nprint(len(a))", "opciones": ["4", "3", "5", "Error"]}, {"id": "ex_arr_py_04", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (append / inserción al final)", "codigo": "a = [1, 2]\na.append(3)\nprint(a)", "opciones": ["[1, 2, 3]", "[3, 1, 2]", "[1, 2]", "Error"]}, {"id": "ex_arr_py_05", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (búsqueda con in)", "codigo": "a = [1, 3, 5]\nif 3 in a:\n    print(\"sí está\")\nelse:\n    print(\"no está\")", "opciones": ["sí está", "no está", "3", "Error"]}, {"id": "ex_arr_py_06", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (modificación por índice)", "codigo": "a = [1, 2, 3]\na[1] = 99\nprint(a)", "opciones": ["[1, 99, 3]", "[99, 2, 3]", "[1, 2, 99]", "Error"]}, {"id": "ex_arr_py_07", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (eliminación con pop)", "codigo": "a = [10, 20, 30]\na.pop(1)\nprint(a)", "opciones": ["[10, 30]", "[20, 30]", "[10, 20]", "10"]}, {"id": "ex_arr_py_08", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (cadena como secuencia)", "codigo": "s = \"hola!\"\nprint(len(s))", "opciones": ["5", "4", "6", "Error"]}, {"id": "ex_arr_py_09", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (función de cadena upper)", "codigo": "s = \"peru\"\nprint(s.upper())", "opciones": ["PERU", "peru", "Peru", "Error"]}, {"id": "ex_arr_py_10", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (arreglos paralelos)", "codigo": "nombres = [\"Ana\", \"Luis\"]\nnotas = [15, 12]\nprint(nombres[0] + \": \" + str(notas[0]))", "opciones": ["Ana: 15", "Ana: 12", "Luis: 15", "Error"]}, {"id": "ex_arr_py_11", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (matriz / lista de listas)", "codigo": "m = [[1, 2], [3, 4], [5, 6]]\nprint(m[2][1])", "opciones": ["6", "4", "2", "Error"]}, {"id": "ex_arr_py_12", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "depuracion", "nivel": "intermedio", "enunciado": "Se quiere acceder al último elemento de la lista, pero da IndexError. ¿Cuál es la corrección?", "codigo": "a = [4, 8, 15]\nprint(a[len(a)])  # ERROR", "opciones": ["Usar a[len(a) - 1] o a[-1]", "Usar a[len(a)]", "Cambiar len por size", "Usar a.last()"]}, {"id": "ex_arr_py_13", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime tras una pasada del ordenamiento burbuja (intercambia si el izquierdo es mayor)?", "codigo": "a = [3, 5, 2, 8]\nfor i in range(len(a) - 1):\n    if a[i] > a[i+1]:\n        a[i], a[i+1] = a[i+1], a[i]\nprint(a)", "opciones": ["[3, 2, 5, 8]", "[2, 3, 5, 8]", "[8, 5, 3, 2]", "[3, 5, 2, 8]"]}, {"id": "ex_ctrl_cs_01", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime este código C#?", "codigo": "for (int i = 0; i < 3; i++)\n{\n    Console.WriteLine(i * 2);\n}", "opciones": ["0\n2\n4", "0\n1\n2", "2\n4\n6", "1\n3\n5"]}, {"id": "ex_ctrl_cs_02", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime?", "codigo": "int x = 10;\nif (x > 5)\n    Console.WriteLine(\"grande\");\nelse\n    Console.WriteLine(\"pequeño\");", "opciones": ["grande", "pequeño", "igual", "Error"]}, {"id": "ex_ctrl_cs_03", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime al final?", "codigo": "int c = 0;\nwhile (c < 5)\n{\n    c++;\n}\nConsole.WriteLine(c);", "opciones": ["5", "4", "6", "0"]}, {"id": "ex_ctrl_cs_04", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "opcion_multiple", "nivel": "basico", "enunciado": "En C#, ¿qué estructura se usa para SELECCIÓN MÚLTIPLE sobre el valor de una variable?", "opciones": ["switch / case", "for", "while", "try / catch"]}, {"id": "ex_ctrl_cs_05", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (do-while)", "codigo": "int n = 0;\ndo\n{\n    n++;\n    Console.WriteLine(n);\n} while (n < 1);", "opciones": ["1", "0", "nada", "Error"]}, {"id": "ex_ctrl_cs_06", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "completar", "nivel": "intermedio", "enunciado": "Completa el operador lógico para que sea verdadero si edad es 18 O MÁS, o si esVip es true:\n\nif (edad >= 18 ___ esVip)"}, {"id": "ex_ctrl_cs_07", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "depuracion", "nivel": "intermedio", "enunciado": "Este código no compila. ¿Cuál es el error más probable?", "codigo": "int x = 5\nConsole.WriteLine(x);", "opciones": ["Falta el punto y coma (;) al final de la sentencia", "Falta un bucle for", "La variable debe ser string", "Sobra la llave {"]}, {"id": "ex_ctrl_cs_08", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (operador ternario)", "codigo": "int n = 4;\nConsole.WriteLine(n % 2 == 0 ? \"par\" : \"impar\");", "opciones": ["par", "impar", "4", "Error"]}, {"id": "ex_ctrl_cs_09", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (continue)", "codigo": "for (int i = 1; i <= 3; i++)\n{\n    if (i == 2) continue;\n    Console.WriteLine(i);\n}", "opciones": ["1\n3", "1\n2\n3", "2", "0\n1\n2\n3"]}, {"id": "ex_func_cs_01", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime?", "codigo": "int Suma(int a, int b)\n{\n    return a + b;\n}\nConsole.WriteLine(Suma(3, 4));", "opciones": ["7", "12", "5", "0"]}, {"id": "ex_func_cs_02", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "opcion_multiple", "nivel": "basico", "enunciado": "En C#, un método que NO devuelve ningún valor se declara con el tipo de retorno:", "opciones": ["void", "int", "null", "empty"]}, {"id": "ex_func_cs_03", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (paso por valor)", "codigo": "void Cambiar(int x)\n{\n    x = 10;\n}\nint a = 5;\nCambiar(a);\nConsole.WriteLine(a);", "opciones": ["5", "10", "0", "Error"]}, {"id": "ex_func_cs_04", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (paso por referencia con ref)", "codigo": "void Cambiar(ref int x)\n{\n    x = 10;\n}\nint a = 5;\nCambiar(ref a);\nConsole.WriteLine(a);", "opciones": ["10", "5", "0", "Error"]}, {"id": "ex_func_cs_05", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "completar", "nivel": "basico", "enunciado": "Completa la palabra clave para DEVOLVER un valor desde un método en C#:\n\nint Doble(int x)\n{\n    ___ x * 2;\n}"}, {"id": "ex_func_cs_06", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (sobrecarga de métodos)", "codigo": "string Tipo(int x) { return \"entero\"; }\nstring Tipo(double x) { return \"decimal\"; }\nConsole.WriteLine(Tipo(5));", "opciones": ["entero", "decimal", "Error", "ambos"]}, {"id": "ex_func_cs_07", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "depuracion", "nivel": "intermedio", "enunciado": "El método debería devolver la suma, pero no compila. ¿Qué falta?", "codigo": "int Suma(int a, int b)\n{\n    int r = a + b;\n    // falta devolver r\n}", "opciones": ["Falta la sentencia return dentro del método", "Falta declarar los parámetros", "Sobra el tipo int", "Falta un bucle"]}, {"id": "ex_func_cs_08", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (parámetro opcional)", "codigo": "int Elevar(int b, int e = 2)\n{\n    int r = 1;\n    for (int i = 0; i < e; i++) r *= b;\n    return r;\n}\nConsole.WriteLine(Elevar(2, 3));", "opciones": ["8", "6", "2", "Error"]}, {"id": "ex_arr_cs_01", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (indexación)", "codigo": "int[] nums = {10, 20, 30};\nConsole.WriteLine(nums[1]);", "opciones": ["20", "10", "30", "Error"]}, {"id": "ex_arr_cs_02", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (recorrido con foreach y suma)", "codigo": "int[] nums = {10, 20, 30};\nint s = 0;\nforeach (int x in nums)\n{\n    s += x;\n}\nConsole.WriteLine(s);", "opciones": ["60", "30", "3", "10 20 30"]}, {"id": "ex_arr_cs_03", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (longitud del arreglo)", "codigo": "int[] a = {5, 3, 8, 1};\nConsole.WriteLine(a.Length);", "opciones": ["4", "3", "5", "Error"]}, {"id": "ex_arr_cs_04", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "completar", "nivel": "basico", "enunciado": "Completa la propiedad que devuelve la cantidad de elementos de un arreglo en C#:\n\nint total = miArreglo.___ ;"}, {"id": "ex_arr_cs_05", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (modificación por índice)", "codigo": "int[] a = {1, 2, 3};\na[1] = 99;\nConsole.WriteLine(a[1]);", "opciones": ["99", "2", "3", "Error"]}, {"id": "ex_arr_cs_06", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "depuracion", "nivel": "intermedio", "enunciado": "Este código lanza IndexOutOfRangeException. ¿Por qué?", "codigo": "int[] a = {1, 2, 3};\nfor (int i = 0; i <= a.Length; i++)\n{\n    Console.WriteLine(a[i]);\n}", "opciones": ["El bucle usa <= y accede a un índice fuera de rango", "Falta declarar el arreglo", "Length está mal escrito", "Falta un return"]}, {"id": "ex_arr_cs_07", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (función de cadena ToUpper)", "codigo": "string s = \"peru\";\nConsole.WriteLine(s.ToUpper());", "opciones": ["PERU", "peru", "Peru", "Error"]}, {"id": "ex_arr_cs_08", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "basico", "enunciado": "¿Qué imprime? (longitud de cadena)", "codigo": "string s = \"hola!\";\nConsole.WriteLine(s.Length);", "opciones": ["5", "4", "6", "Error"]}, {"id": "ex_arr_cs_09", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (arreglos paralelos)", "codigo": "string[] nombres = {\"Ana\", \"Luis\"};\nint[] notas = {15, 12};\nConsole.WriteLine(nombres[0] + \": \" + notas[0]);", "opciones": ["Ana: 15", "Ana: 12", "Luis: 15", "Error"]}, {"id": "ex_arr_cs_10", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime? (matriz bidimensional)", "codigo": "int[,] m = { {1, 2}, {3, 4}, {5, 6} };\nConsole.WriteLine(m[2, 1]);", "opciones": ["6", "4", "2", "Error"]}, {"id": "ex_arr_cs_11", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "opcion_multiple", "nivel": "basico", "enunciado": "¿Cómo se declara correctamente un arreglo de 5 enteros vacío en C#?", "opciones": ["int[] a = new int[5];", "int a[5];", "array int a = 5;", "int[5] a = new;"]}, {"id": "ex_arr_cs_12", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "intermedio", "enunciado": "¿Qué imprime tras esta pasada de burbuja (intercambia si el izquierdo es mayor)?", "codigo": "int[] a = {3, 5, 2, 8};\nfor (int i = 0; i < a.Length - 1; i++)\n{\n    if (a[i] > a[i+1])\n    {\n        int t = a[i]; a[i] = a[i+1]; a[i+1] = t;\n    }\n}\nConsole.Write(string.Join(\" \", a));", "opciones": ["3 2 5 8", "2 3 5 8", "8 5 3 2", "3 5 8 2"]}, {"id": "ex_arr_cs_13", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "verdadero_falso", "nivel": "basico", "enunciado": "En C#, el primer elemento de un arreglo se accede con el índice 1."}, {"id": "ex_ctrl_py_a1", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (bucles anidados)", "codigo": "for i in range(1, 3):\n    for j in range(1, 3):\n        print(i * j, end=\" \")", "opciones": ["1 2 2 4", "1 2 3 4", "2 4 6 8", "1 1 2 2"]}, {"id": "ex_ctrl_py_a2", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (acumulador con condición)", "codigo": "s = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        s += i\nprint(s)", "opciones": ["6", "9", "15", "2"]}, {"id": "ex_ctrl_py_a3", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (condición compuesta en while)", "codigo": "x = 0\nwhile x < 10 and x != 6:\n    x += 2\nprint(x)", "opciones": ["6", "8", "10", "4"]}, {"id": "ex_ctrl_py_a4", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (range con paso negativo)", "codigo": "for i in range(10, 0, -3):\n    print(i, end=\" \")", "opciones": ["10 7 4 1", "10 8 6 4 2", "9 6 3", "10 7 4 1 -2"]}, {"id": "ex_ctrl_py_a5", "unidad": 2, "bloque": "control", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (contar coincidencias en bucles anidados)", "codigo": "c = 0\nfor i in range(3):\n    for j in range(3):\n        if i == j:\n            c += 1\nprint(c)", "opciones": ["3", "9", "6", "0"]}, {"id": "ex_func_py_a1", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (función que procesa un arreglo)", "codigo": "def suma_lista(a):\n    t = 0\n    for x in a:\n        t += x\n    return t\nprint(suma_lista([2, 4, 6]))", "opciones": ["12", "6", "3", "0"]}, {"id": "ex_func_py_a2", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (máximo de un arreglo)", "codigo": "def maximo(a):\n    m = a[0]\n    for x in a:\n        if x > m:\n            m = x\n    return m\nprint(maximo([3, 9, 5, 1]))", "opciones": ["9", "3", "5", "1"]}, {"id": "ex_func_py_a3", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (retorno temprano al encontrar)", "codigo": "def buscar(a, x):\n    for i in range(len(a)):\n        if a[i] == x:\n            return i\n    return -1\nprint(buscar([10, 20, 30], 30))", "opciones": ["2", "30", "-1", "3"]}, {"id": "ex_func_py_a4", "unidad": 2, "bloque": "funciones", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (la función modifica el arreglo recibido)", "codigo": "def duplicar(a):\n    for i in range(len(a)):\n        a[i] *= 2\ndatos = [1, 2, 3]\nduplicar(datos)\nprint(datos)", "opciones": ["[2, 4, 6]", "[1, 2, 3]", "[2, 2, 2]", "Error"]}, {"id": "ex_arr_py_a1", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (ordenamiento burbuja COMPLETO)", "codigo": "a = [5, 2, 8, 1]\nn = len(a)\nfor i in range(n):\n    for j in range(n - 1 - i):\n        if a[j] > a[j+1]:\n            a[j], a[j+1] = a[j+1], a[j]\nprint(a)", "opciones": ["[1, 2, 5, 8]", "[8, 5, 2, 1]", "[2, 5, 1, 8]", "[5, 2, 8, 1]"]}, {"id": "ex_arr_py_a2", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (suma de una matriz)", "codigo": "m = [[1, 2], [3, 4]]\ns = 0\nfor fila in m:\n    for x in fila:\n        s += x\nprint(s)", "opciones": ["10", "6", "4", "7"]}, {"id": "ex_arr_py_a3", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (contar caracteres en una cadena)", "codigo": "s = \"banana\"\nc = 0\nfor ch in s:\n    if ch == \"a\":\n        c += 1\nprint(c)", "opciones": ["3", "2", "6", "1"]}, {"id": "ex_arr_py_a4", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (arreglos paralelos: nombre del mayor puntaje)", "codigo": "nombres = [\"Ana\", \"Luis\", \"Eva\"]\nnotas = [13, 17, 15]\nmi = 0\nfor i in range(len(notas)):\n    if notas[i] > notas[mi]:\n        mi = i\nprint(nombres[mi])", "opciones": ["Luis", "Ana", "Eva", "17"]}, {"id": "ex_arr_py_a5", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (invertir un arreglo con bucle)", "codigo": "a = [1, 2, 3, 4]\nr = []\nfor i in range(len(a) - 1, -1, -1):\n    r.append(a[i])\nprint(r)", "opciones": ["[4, 3, 2, 1]", "[1, 2, 3, 4]", "[3, 2, 1]", "Error"]}, {"id": "ex_arr_py_a6", "unidad": 3, "bloque": "arreglos", "lenguaje": "py", "tipo": "depuracion", "nivel": "avanzado", "enunciado": "Se quiere sumar todos los elementos, pero el resultado siempre es 0. ¿Cuál es el error?", "codigo": "a = [1, 2, 3]\nfor x in a:\n    s = 0\n    s += x\nprint(s)", "opciones": ["s se reinicia a 0 dentro del bucle", "falta declarar la lista", "range está mal", "falta un return"]}, {"id": "ex_ctrl_cs_a1", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (bucles anidados)", "codigo": "for (int i = 1; i < 3; i++)\n    for (int j = 1; j < 3; j++)\n        Console.Write(i * j + \" \");", "opciones": ["1 2 2 4", "1 2 3 4", "2 4 6 8", "1 1 2 2"]}, {"id": "ex_ctrl_cs_a2", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (acumulador con condición)", "codigo": "int s = 0;\nfor (int i = 1; i < 6; i++)\n{\n    if (i % 2 == 0) s += i;\n}\nConsole.WriteLine(s);", "opciones": ["6", "9", "15", "2"]}, {"id": "ex_ctrl_cs_a3", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (condición compuesta en while)", "codigo": "int x = 0;\nwhile (x < 10 && x != 6)\n{\n    x += 2;\n}\nConsole.WriteLine(x);", "opciones": ["6", "8", "10", "4"]}, {"id": "ex_ctrl_cs_a4", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (for con paso negativo)", "codigo": "for (int i = 10; i > 0; i -= 3)\n    Console.Write(i + \" \");", "opciones": ["10 7 4 1", "10 8 6 4 2", "9 6 3", "10 7 4 1 -2"]}, {"id": "ex_ctrl_cs_a5", "unidad": 2, "bloque": "control", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (contar coincidencias en bucles anidados)", "codigo": "int c = 0;\nfor (int i = 0; i < 3; i++)\n    for (int j = 0; j < 3; j++)\n        if (i == j) c++;\nConsole.WriteLine(c);", "opciones": ["3", "9", "6", "0"]}, {"id": "ex_func_cs_a1", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (método que procesa un arreglo)", "codigo": "int SumaLista(int[] a)\n{\n    int t = 0;\n    foreach (int x in a) t += x;\n    return t;\n}\nConsole.WriteLine(SumaLista(new int[]{2, 4, 6}));", "opciones": ["12", "6", "3", "0"]}, {"id": "ex_func_cs_a2", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (máximo de un arreglo)", "codigo": "int Maximo(int[] a)\n{\n    int m = a[0];\n    foreach (int x in a)\n        if (x > m) m = x;\n    return m;\n}\nConsole.WriteLine(Maximo(new int[]{3, 9, 5, 1}));", "opciones": ["9", "3", "5", "1"]}, {"id": "ex_func_cs_a3", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (retorno temprano al encontrar)", "codigo": "int Buscar(int[] a, int x)\n{\n    for (int i = 0; i < a.Length; i++)\n        if (a[i] == x) return i;\n    return -1;\n}\nConsole.WriteLine(Buscar(new int[]{10, 20, 30}, 30));", "opciones": ["2", "30", "-1", "3"]}, {"id": "ex_func_cs_a4", "unidad": 2, "bloque": "funciones", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (los arreglos se pasan por referencia)", "codigo": "void Duplicar(int[] a)\n{\n    for (int i = 0; i < a.Length; i++) a[i] *= 2;\n}\nint[] datos = {1, 2, 3};\nDuplicar(datos);\nConsole.Write(string.Join(\" \", datos));", "opciones": ["2 4 6", "1 2 3", "2 2 2", "Error"]}, {"id": "ex_arr_cs_a1", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (ordenamiento burbuja COMPLETO)", "codigo": "int[] a = {5, 2, 8, 1};\nint n = a.Length;\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n - 1 - i; j++)\n        if (a[j] > a[j+1])\n        {\n            int t = a[j]; a[j] = a[j+1]; a[j+1] = t;\n        }\nConsole.Write(string.Join(\" \", a));", "opciones": ["1 2 5 8", "8 5 2 1", "2 5 1 8", "5 2 8 1"]}, {"id": "ex_arr_cs_a2", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (suma de una matriz)", "codigo": "int[,] m = { {1, 2}, {3, 4} };\nint s = 0;\nfor (int i = 0; i < 2; i++)\n    for (int j = 0; j < 2; j++)\n        s += m[i, j];\nConsole.WriteLine(s);", "opciones": ["10", "6", "4", "7"]}, {"id": "ex_arr_cs_a3", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (contar caracteres en una cadena)", "codigo": "string s = \"banana\";\nint c = 0;\nforeach (char ch in s)\n    if (ch == 'a') c++;\nConsole.WriteLine(c);", "opciones": ["3", "2", "6", "1"]}, {"id": "ex_arr_cs_a4", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (arreglos paralelos: nombre del mayor puntaje)", "codigo": "string[] nombres = {\"Ana\", \"Luis\", \"Eva\"};\nint[] notas = {13, 17, 15};\nint mi = 0;\nfor (int i = 0; i < notas.Length; i++)\n    if (notas[i] > notas[mi]) mi = i;\nConsole.WriteLine(nombres[mi]);", "opciones": ["Luis", "Ana", "Eva", "17"]}, {"id": "ex_arr_cs_a5", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "trazado", "nivel": "avanzado", "enunciado": "¿Qué imprime? (recorrer un arreglo en reversa)", "codigo": "int[] a = {1, 2, 3, 4};\nfor (int i = a.Length - 1; i >= 0; i--)\n    Console.Write(a[i] + \" \");", "opciones": ["4 3 2 1", "1 2 3 4", "3 2 1", "Error"]}, {"id": "ex_arr_cs_a6", "unidad": 3, "bloque": "arreglos", "lenguaje": "cs", "tipo": "depuracion", "nivel": "avanzado", "enunciado": "Se quiere sumar todos los elementos, pero siempre da la última suma parcial mal. ¿Cuál es el error?", "codigo": "int[] a = {1, 2, 3};\nint s;\nforeach (int x in a)\n{\n    s = 0;\n    s += x;\n}\nConsole.WriteLine(s);", "opciones": ["s se reinicia a 0 dentro del bucle", "falta declarar el arreglo", "Length está mal", "falta un return"]}];
+
+/* ====== ESTADO ====== */
+var estado = null;
+var seleccionActual = null;
+var timerId = null;
+var afuera = false;
+var streamCamara = null;
+var fotoInicial = "";
+var detectorRostro = null;
+var rostroTimer = null;
+var ausenciaDesde = 0;
+var camaraPreparada = false;
+var ultimoIncidenteMs = 0;
+var reanudacionPendiente = false;
+var deteccionEnCurso = false;
+var fullscreenTimer = null;
+var salidaFullscreenRegistrada = false;
+
+/* ====== UTIL ====== */
+function $(id){ return document.getElementById(id); }
+function barajar(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function nombreLang(l){ return l==="cs"?"C#":"Python"; }
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(estado)); }catch(e){} }
+function leer(){ try{ var d=localStorage.getItem(CLAVE); return d?JSON.parse(d):null; }catch(e){ return null; } }
+function activar(id){ var ps=document.querySelectorAll(".pantalla"); for(var i=0;i<ps.length;i++)ps[i].classList.remove("activa"); $(id).classList.add("activa"); window.scrollTo(0,0); }
+
+/* ====== PREFILL desde el portal (si existe) ====== */
+function prefill(){
+  try{
+    var p = JSON.parse(localStorage.getItem("portal_progreso"));
+    if(p && p.estudiante){
+      $("in-nombre").value = p.estudiante.nombre || "";
+      $("in-codigo").value = p.estudiante.codigo || "";
+      $("in-seccion").value = p.estudiante.seccion || "";
+    }
+    if(p && p.lenguaje) elegirLang(p.lenguaje);
+  }catch(e){}
+}
+var langSel = null;
+function elegirLang(l){
+  langSel = l;
+  $("lang-py").classList.toggle("sel", l==="py");
+  $("lang-cs").classList.toggle("sel", l==="cs");
+}
+
+/* ====== SELECCIÓN DIFICULTAD-AWARE ====== */
+function seleccionar(lang){
+  var sel = [];
+  ["control","funciones","arreglos"].forEach(function(bloque){
+    var av = BANCO.filter(function(q){return q.lenguaje===lang&&q.bloque===bloque&&q.nivel==="avanzado";});
+    var inter = BANCO.filter(function(q){return q.lenguaje===lang&&q.bloque===bloque&&q.nivel==="intermedio";});
+    var basico = BANCO.filter(function(q){return q.lenguaje===lang&&q.bloque===bloque&&q.nivel==="basico";});
+    var nAv = Math.min(AVANZADO[bloque], av.length);
+    var elegidas = barajar(av).slice(0, nAv);
+    var faltan = CONFIG[bloque] - elegidas.length;
+    elegidas = elegidas.concat(barajar(inter).slice(0, faltan));
+    if(elegidas.length < CONFIG[bloque]){ // relleno de seguridad
+      elegidas = elegidas.concat(barajar(basico).slice(0, CONFIG[bloque]-elegidas.length));
+    }
+    sel = sel.concat(elegidas);
+  });
+  return barajar(sel).map(function(q){
+    return { id:q.id, bloque:q.bloque, tipo:q.tipo, nivel:q.nivel,
+             enunciado:q.enunciado, codigo:q.codigo||null,
+             opciones:q.opciones?barajar(q.opciones):null };
+  });
+}
+
+/* ====== COMENZAR ====== */
+async function prepararOComenzar(){
+  var nombre=$("in-nombre").value.trim(), codigo=$("in-codigo").value.trim(), seccion=$("in-seccion").value.trim();
+  if(!nombre||!codigo||!seccion){ $("err-inicio").textContent="Completa nombre, código y sección."; return; }
+  if(!langSel){ $("err-inicio").textContent="Elige el lenguaje del examen."; return; }
+  if(!$("acepta-supervision").checked){ $("err-inicio").textContent="Debes aceptar las condiciones de supervisión para rendir el examen."; return; }
+  if(!camaraPreparada){ await prepararCamara(); return; }
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+  }catch(e){ $("err-inicio").textContent="No se pudo activar pantalla completa. Permítela en el navegador e inténtalo otra vez."; return; }
+  $("err-inicio").textContent="";
+  estado = {
+    estado:"en_curso", inicio:new Date().toISOString(), lang:langSel,
+    identidad:{nombre:nombre,codigo:codigo,seccion:seccion,alias:""},
+    preguntas:seleccionar(langSel), respuestas:{}, indice:0, salidas:0,
+    incidencias:[], fotoInicial:fotoInicial,
+    supervision:{camara:true,faceDetector:!!detectorRostro,pantallaCompleta:true}
+  };
+  guardar();
+  activar("p-examen");
+  conectarVideo($("video-proctor"));
+  $("proctor-panel").classList.add("activo");
+  activarProctor();
+  iniciarVerificacionRostro();
+  iniciarTimer();
+  render();
+}
+
+async function prepararCamara(){
+  var btn=$("btn-comenzar"); btn.disabled=true; $("err-inicio").textContent="Solicitando acceso a la cámara…";
+  try{
+    streamCamara = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+    conectarVideo($("video-inicio"));
+    await esperarVideo($("video-inicio"),5000);
+    detectorRostro=await Promise.race([crearDetectorRostro(),new Promise(function(resolve){setTimeout(function(){resolve(null);},8000);})]);
+    if(detectorRostro){
+      try{
+        var caras = await detectarConLimite($("video-inicio"),3500);
+        if(caras.length!==1) throw new Error(caras.length===0?"No se detectó un rostro. Ubícate frente a la cámara.":"Se detectó más de un rostro. Debe aparecer solo el estudiante.");
+        $("rostro-estado").textContent="✓ Se verificó la presencia de un rostro.";
+      }catch(errorRostro){
+        if(errorRostro && errorRostro.name==="FaceTimeout"){
+          detectorRostro=null;
+          $("rostro-estado").textContent="La detección facial no respondió; se continuará con cámara activa y registro de incidencias.";
+        }else{ throw errorRostro; }
+      }
+    }else{
+      $("rostro-estado").textContent="Verificación facial no disponible en este navegador; la cámara permanecerá activa.";
+    }
+    fotoInicial = tomarFoto($("video-inicio"));
+    $("foto-confirmacion").src=fotoInicial; $("foto-confirmacion").style.display="block";
+    camaraPreparada=true;
+    $("camara-estado").textContent="✓ Cámara autorizada y foto inicial capturada.";
+    btn.textContent="Entrar en pantalla completa y comenzar →";
+    $("err-inicio").textContent="Cámara lista. Pulsa nuevamente para iniciar en pantalla completa.";
+  }catch(e){
+    detenerCamara();
+    $("err-inicio").textContent=e.message||"No fue posible acceder a la cámara. Revisa los permisos del navegador.";
+  }finally{ btn.disabled=false; }
+}
+function conectarVideo(video){ if(streamCamara && video){ video.srcObject=streamCamara; video.play().catch(function(){}); } }
+function esperarVideo(video,ms){
+  return new Promise(function(resolve,reject){
+    if(video.readyState>=2){resolve();return;}
+    var fin=setTimeout(function(){reject(new Error("La cámara se autorizó, pero no entregó imagen. Recarga la página e inténtalo otra vez."));},ms);
+    video.onloadeddata=function(){clearTimeout(fin);resolve();};
+  });
+}
+function detectarConLimite(video,ms){
+  return Promise.race([
+    detectorRostro.detect(video),
+    new Promise(function(_,reject){setTimeout(function(){var e=new Error("Tiempo de detección agotado");e.name="FaceTimeout";reject(e);},ms);})
+  ]);
+}
+async function crearDetectorRostro(){
+  if("FaceDetector" in window){ return new FaceDetector({fastMode:true,maxDetectedFaces:2}); }
+  try{
+    var mp=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm");
+    var archivos=await mp.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm");
+    var fd=await mp.FaceDetector.createFromOptions(archivos,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",delegate:"GPU"},runningMode:"VIDEO",minDetectionConfidence:.5});
+    return {detect:function(video){return fd.detectForVideo(video,performance.now()).detections||[];},tipo:"MediaPipe"};
+  }catch(e){ return null; }
+}
+function tomarFoto(video){
+  var c=document.createElement("canvas"); c.width=320; c.height=240;
+  c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.65);
+}
+
+/* ====== RENDER (una pregunta, sin retroceso) ====== */
+function render(){
+  var q = estado.preguntas[estado.indice];
+  var total = estado.preguntas.length;
+  $("contador").textContent = "Pregunta " + (estado.indice+1) + " de " + total;
+  $("estado-salidas").textContent = "Nivel: " + q.nivel;
+  $("cont-salidas").textContent = estado.salidas;
+  $("barra-fill").style.width = Math.round((estado.indice/total)*100) + "%";
+
+  var card = $("card"); card.innerHTML = "";
+  var badges = document.createElement("div"); badges.className="badges";
+  badges.appendChild(mkBadge(BLOQUE_NOMBRE[q.bloque]||q.bloque, "badge"));
+  badges.appendChild(mkBadge(etiquetaTipo(q.tipo), "badge tipo"));
+  card.appendChild(badges);
+
+  var en = document.createElement("div"); en.className="enunciado"; en.textContent=q.enunciado; card.appendChild(en);
+  if(q.codigo){ var pre=document.createElement("pre"); pre.className="codigo"; pre.textContent=q.codigo; card.appendChild(pre); }
+
+  seleccionActual = null;
+  $("btn-continuar").disabled = true;
+  $("btn-continuar").textContent = (estado.indice === total-1) ? "Entregar examen ✓" : "Responder y continuar →";
+
+  if(q.opciones){
+    var cont=document.createElement("div"); cont.className="opciones";
+    var letras=["A","B","C","D","E"];
+    q.opciones.forEach(function(op,k){
+      var b=document.createElement("button"); b.className="op";
+      var l=document.createElement("span"); l.className="letra"; l.textContent=letras[k];
+      var t=document.createElement("span"); t.textContent=op;
+      b.appendChild(l); b.appendChild(t);
+      b.addEventListener("click", function(){ elegir(cont, b, op); });
+      cont.appendChild(b);
+    });
+    card.appendChild(cont);
+  } else if(q.tipo==="verdadero_falso"){
+    var cont2=document.createElement("div"); cont2.className="opciones";
+    [["verdadero","✅ Verdadero"],["falso","❌ Falso"]].forEach(function(par){
+      var b=document.createElement("button"); b.className="op"; b.textContent=par[1];
+      b.addEventListener("click", function(){ elegir(cont2, b, par[0]); });
+      cont2.appendChild(b);
+    });
+    card.appendChild(cont2);
+  } else {
+    var wrap=document.createElement("div"); wrap.className="completar";
+    var inp=document.createElement("input"); inp.type="text"; inp.placeholder="Escribe tu respuesta...";
+    inp.addEventListener("input", function(){ seleccionActual = inp.value.trim(); $("btn-continuar").disabled = seleccionActual===""; });
+    inp.addEventListener("keydown", function(e){ if(e.key==="Enter" && !$("btn-continuar").disabled) continuar(); });
+    wrap.appendChild(inp); card.appendChild(wrap);
+  }
+}
+function mkBadge(txt, cls){ var s=document.createElement("span"); s.className=cls; s.textContent=txt; return s; }
+function etiquetaTipo(t){ return ({opcion_multiple:"❓ Opción múltiple",completar:"✏️ Completar",verdadero_falso:"⚖️ V / F",trazado:"🔎 ¿Qué imprime?",depuracion:"🐞 Depuración"})[t]||"Pregunta"; }
+function elegir(cont, btn, val){
+  var ops=cont.querySelectorAll(".op"); for(var i=0;i<ops.length;i++)ops[i].classList.remove("sel");
+  btn.classList.add("sel"); seleccionActual=val; $("btn-continuar").disabled=false;
+}
+
+/* ====== CONTINUAR (solo hacia adelante) ====== */
+function continuar(){
+  if(seleccionActual===null || seleccionActual==="") return;
+  estado.respuestas[estado.indice] = seleccionActual;
+  guardar();
+  if(estado.indice >= estado.preguntas.length-1){ entregar("finalizado"); }
+  else { estado.indice++; guardar(); render(); }
+}
+
+/* ====== TIMER ====== */
+function restanteSeg(){ var fin=new Date(estado.inicio).getTime()+DURACION_MIN*60000; return Math.max(0, Math.round((fin-Date.now())/1000)); }
+function iniciarTimer(){ detenerTimer(); pintarTimer(); timerId=setInterval(pintarTimer,1000); }
+function detenerTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function pintarTimer(){
+  var s=restanteSeg(), el=$("timer");
+  var m=Math.floor(s/60), ss=(s%60<10?"0":"")+(s%60);
+  el.textContent=m+":"+ss; el.classList.toggle("alerta", s<=300);
+  if(s<=0){ detenerTimer(); entregar("finalizado", true); }
+}
+
+/* ====== PROCTOR: control de salidas ====== */
+function activarProctor(){
+  document.addEventListener("visibilitychange", onVisibilidad);
+  window.addEventListener("blur", marcarSalida);
+  window.addEventListener("focus", marcarRegreso);
+  window.addEventListener("beforeunload", onAntesDeSalir);
+  document.addEventListener("fullscreenchange", onPantallaCompleta);
+  iniciarVigilanciaFullscreen();
+}
+function desactivarProctor(){
+  document.removeEventListener("visibilitychange", onVisibilidad);
+  window.removeEventListener("blur", marcarSalida);
+  window.removeEventListener("focus", marcarRegreso);
+  window.removeEventListener("beforeunload", onAntesDeSalir);
+  document.removeEventListener("fullscreenchange", onPantallaCompleta);
+  if(fullscreenTimer){clearInterval(fullscreenTimer);fullscreenTimer=null;}
+  detenerVerificacionRostro();
+}
+function onVisibilidad(){ if(document.hidden) marcarSalida(); else marcarRegreso(); }
+function onAntesDeSalir(e){ if(estado && estado.estado==="en_curso"){ e.preventDefault(); e.returnValue=""; return ""; } }
+function marcarSalida(){
+  if(!estado || estado.estado!=="en_curso") return;
+  if(afuera) return;          // una salida se cuenta una sola vez
+  afuera = true;
+  registrarIncidencia("pagina_oculta", "Cambio de pestaña, minimización o pérdida de foco", true);
+}
+function marcarRegreso(){ afuera = false; }
+function onPantallaCompleta(){
+  if(document.fullscreenElement){ salidaFullscreenRegistrada=false; return; }
+  if(estado && estado.estado==="en_curso" && !salidaFullscreenRegistrada){
+    salidaFullscreenRegistrada=true;
+    registrarIncidencia("salida_pantalla_completa", "El estudiante salió del modo de pantalla completa", true);
+  }
+}
+function iniciarVigilanciaFullscreen(){
+  if(fullscreenTimer) clearInterval(fullscreenTimer);
+  fullscreenTimer=setInterval(function(){
+    if(!estado||estado.estado!=="en_curso") return;
+    if(document.fullscreenElement) salidaFullscreenRegistrada=false;
+    else onPantallaCompleta();
+  },1000);
+}
+function registrarIncidencia(tipo, detalle, contabiliza){
+  if(!estado || estado.estado!=="en_curso") return;
+  var ahora=Date.now();
+  if(contabiliza && ahora-ultimoIncidenteMs<1200) return;
+  if(contabiliza) ultimoIncidenteMs=ahora;
+  estado.incidencias=estado.incidencias||[];
+  estado.incidencias.push({fecha:new Date().toISOString(),segundo:Math.round((ahora-new Date(estado.inicio).getTime())/1000),tipo:tipo,detalle:detalle,contabilizada:!!contabiliza});
+  if(contabiliza) estado.salidas++;
+  guardar(); $("cont-salidas").textContent=estado.salidas;
+  if(contabiliza && estado.salidas>=MAX_SALIDAS) bloquear();
+  else if(contabiliza) mostrarAviso(estado.salidas);
+}
+function iniciarVerificacionRostro(){
+  if(!detectorRostro){ $("rostro-mini").textContent="Cámara activa"; return; }
+  detenerVerificacionRostro();
+  rostroTimer=setInterval(async function(){
+    if(!estado || estado.estado!=="en_curso" || deteccionEnCurso) return;
+    deteccionEnCurso=true;
+    try{
+      var caras=await detectarConLimite($("video-proctor"),2500);
+      $("rostro-mini").textContent=caras.length===1?"1 rostro":(caras.length===0?"Sin rostro":caras.length+" rostros");
+      if(caras.length===1){ ausenciaDesde=0; return; }
+      if(!ausenciaDesde){ ausenciaDesde=Date.now(); return; }
+      if(Date.now()-ausenciaDesde>=AUSENCIA_ROSTRO_MS){
+        registrarIncidencia(caras.length===0?"rostro_ausente":"multiples_rostros",caras.length===0?"No se detectó rostro durante al menos 6 segundos":"Se detectó más de un rostro durante al menos 6 segundos",true);
+        ausenciaDesde=Date.now();
+      }
+    }catch(e){
+      registrarIncidencia("error_detector_rostro",String(e.message||e),false);
+      $("rostro-mini").textContent="Cámara activa"; detectorRostro=null; detenerVerificacionRostro();
+    }finally{ deteccionEnCurso=false; }
+  },INTERVALO_ROSTRO_MS);
+}
+function detenerVerificacionRostro(){ if(rostroTimer){clearInterval(rostroTimer);rostroTimer=null;} deteccionEnCurso=false; }
+function detenerCamara(){ if(streamCamara){streamCamara.getTracks().forEach(function(t){t.stop();});streamCamara=null;} $("proctor-panel").classList.remove("activo"); }
+async function reanudarSupervision(){
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    streamCamara=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+    conectarVideo($("video-proctor")); $("proctor-panel").classList.add("activo");
+    detectorRostro=await Promise.race([crearDetectorRostro(),new Promise(function(resolve){setTimeout(function(){resolve(null);},8000);})]);
+    reanudacionPendiente=false; $("overlay").classList.remove("activa");
+    activarProctor(); iniciarVerificacionRostro(); iniciarTimer(); render();
+  }catch(e){
+    $("ov-msg").textContent="No se pudo reactivar cámara y pantalla completa. Revisa los permisos y vuelve a intentarlo.";
+  }
+}
+function mostrarAviso(n){
+  $("ov-cuenta").textContent = "Salida " + n + " de " + MAX_SALIDAS;
+  $("ov-msg").textContent = (n === MAX_SALIDAS-1)
+    ? "Última advertencia: si vuelves a salir, el examen se bloqueará."
+    : "No cambies de pestaña ni de ventana durante el examen.";
+  $("overlay").classList.add("activa");
+}
+
+/* ====== BLOQUEO ====== */
+function bloquear(){ entregar("bloqueado", false, "Se alcanzó el máximo de " + MAX_SALIDAS + " incidencias de supervisión."); }
+
+/* ====== ENTREGAR (la calificación la hace el SERVIDOR) ====== */
+var enEnvio = false;
+function entregar(tipoEstado, automatico, motivo){
+  if(!estado || estado.estado!=="en_curso") return;
+  detenerTimer(); desactivarProctor(); $("overlay").classList.remove("activa");
+  estado.estado = tipoEstado;
+  estado.tiempoSeg = Math.min(Math.round((Date.now()-new Date(estado.inicio).getTime())/1000), DURACION_MIN*60);
+  estado.fecha = new Date().toISOString();
+  estado.motivo = motivo || (automatico ? "Tiempo agotado" : "");
+  estado.resultado = null; // lo devuelve el servidor
+  guardar();
+  detenerCamara();
+  if(document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  enEnvio = true;
+  renderFin();
+  enviarServidor();
+}
+
+/* ====== RESULTADO ====== */
+function renderFin(){
+  detenerTimer();
+  var bloqueado = estado.estado==="bloqueado";
+  var r = estado.resultado; // {nota,correctas,total,desglose} | null
+  var cont=$("fin-cont"); cont.className="wrap res" + (bloqueado?" bloqueado":"");
+  var h="";
+  h+='<div class="emoji">'+(bloqueado?"⛔":(r?(r.nota>=11?"🎓":"📘"):"📨"))+'</div>';
+  h+='<h2>'+(bloqueado?"Examen bloqueado":"Examen finalizado")+'</h2>';
+  if(bloqueado && estado.motivo) h+='<p class="sub" style="color:var(--red)">'+estado.motivo+'</p>';
+  if(r){
+    h+='<div class="notabox"><span class="nota">'+r.nota+'</span><span class="notamax">/ '+NOTA_MAX+'</span></div>';
+    h+='<p class="detalle">'+r.correctas+' de '+r.total+' correctas · '+nombreLang(estado.lang)+'</p>';
+  }
+  var m=Math.floor(estado.tiempoSeg/60), s=(estado.tiempoSeg%60<10?"0":"")+(estado.tiempoSeg%60);
+  h+='<p class="sub">⏱ Tiempo: '+m+' min '+s+' s'+(estado.motivo==="Tiempo agotado"?" (agotado)":"")+'</p>';
+  if(r && r.desglose){
+    h+='<div class="desglose">';
+    ["control","funciones","arreglos"].forEach(function(b){
+      var d=r.desglose[b]||{ok:0,total:0}; var pct=d.total?Math.round(d.ok/d.total*100):0;
+      h+='<div class="dg-fila"><span>'+BLOQUE_NOMBRE[b]+'</span><span class="dg-frac">'+d.ok+' / '+d.total+'</span>'+
+         '<div class="dg-barra"><div class="dg-fill" style="width:'+pct+'%"></div></div></div>';
+    });
+    h+='</div>';
+  }
+  var txt = r ? "✅ Enviado y registrado." : (enEnvio ? "Enviando y calificando…" : "Ya rendiste este examen. Tu nota la publicará tu docente.");
+  h+='<p class="sub" id="envio-estado">'+txt+'</p>';
+  cont.innerHTML=h;
+  activar("p-fin");
+}
+
+/* ====== ENVÍO AL SERVIDOR (Apps Script califica y devuelve la nota) ====== */
+function payload(){
+  var respuestas = estado.preguntas.map(function(q,i){
+    var v = estado.respuestas[i];
+    return { id:q.id, r:(v===undefined?"":v) };
+  });
+  return {
+    tipo:"examen",
+    nombre:estado.identidad.nombre, codigo:estado.identidad.codigo,
+    seccion:estado.identidad.seccion, alias:estado.identidad.alias||"",
+    lenguaje:estado.lang, tiempoSeg:estado.tiempoSeg, salidas:estado.salidas||0,
+    estadoExamen:estado.estado, motivo:estado.motivo||"", fecha:estado.fecha,
+    respuestas:respuestas, incidencias:estado.incidencias||[],
+    fotoInicial:estado.fotoInicial||"", supervision:estado.supervision||{}
+  };
+}
+function recibirNota(data){
+  if(!estado || estado.resultado) return;
+  if(!data || !data.ok) return;
+  estado.resultado = { nota:data.nota, correctas:data.correctas, total:data.total, desglose:data.desglose };
+  enEnvio = false; guardar(); renderFin();
+}
+function enviarServidor(){
+  var p = payload();
+  var est = $("envio-estado");
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("script.google.com")===-1){
+    enEnvio=false; if(est){ est.textContent="Sin envío configurado. Avisa a tu docente."; est.style.color="var(--yellow)"; }
+    return;
+  }
+  var form=$("form-envio"), input=$("datos-input");
+  // Si el servidor no responde en 12s, confirmamos envío igual (no se puede leer entre dominios)
+  setTimeout(function(){
+    if(estado.resultado) return;
+    enEnvio=false; var e=$("envio-estado");
+    if(e){ e.textContent="✅ Respuestas enviadas. Tu nota la publicará tu docente."; e.style.color="var(--green)"; }
+  }, 12000);
+  try{
+    input.value = JSON.stringify(p);
+    form.action = APPS_SCRIPT_URL;
+    form.submit();
+  }catch(e){
+    enEnvio=false; if(est){ est.textContent="No se pudo enviar. Avisa a tu docente."; est.style.color="var(--yellow)"; }
+  }
+}
+
+/* Recibe la nota calculada en el servidor (postMessage desde Apps Script) */
+window.addEventListener("message", function(ev){
+  var data = ev && ev.data;
+  if(typeof data === "string"){ try{ data = JSON.parse(data); }catch(e){ return; } }
+  if(data && data.fuente === "examen_final"){ recibirNota(data); }
+});
+
+/* ====== ARRANQUE / REANUDACIÓN ====== */
+function init(){
+  estado = leer();
+  if(estado && (estado.estado==="finalizado" || estado.estado==="bloqueado")){ renderFin(); return; }
+  if(estado && estado.estado==="en_curso"){
+    if(restanteSeg()<=0){ entregar("finalizado", true); return; }
+    activar("p-examen"); render(); reanudacionPendiente=true;
+    registrarIncidencia("recarga_sesion","La página fue recargada durante el examen",true);
+    if(estado.estado!=="en_curso") return;
+    $("ov-cuenta").textContent="Reanudación segura";
+    $("ov-msg").textContent="Para continuar debes reactivar la cámara y volver a pantalla completa.";
+    $("ov-btn").textContent="Reactivar supervisión";
+    $("overlay").classList.add("activa");
+    return;
+  }
+  // Inicio nuevo
+  prefill();
+  $("btn-comenzar").addEventListener("click", prepararOComenzar);
+  $("lang-py").addEventListener("click", function(){ elegirLang("py"); });
+  $("lang-cs").addEventListener("click", function(){ elegirLang("cs"); });
+  activar("p-inicio");
+}
+$("btn-continuar").addEventListener("click", continuar);
+$("ov-btn").addEventListener("click", async function(){
+  if(reanudacionPendiente){ await reanudarSupervision(); return; }
+  $("overlay").classList.remove("activa"); marcarRegreso();
+  if(!document.fullscreenElement){ try{await document.documentElement.requestFullscreen();}catch(e){} }
+});
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
